@@ -86,7 +86,7 @@ The integration exposes the following entities (all grouped under one device):
 
 ## Notes
 
-- Tariff prices are refreshed once per month; the holiday schedule is refreshed once per Thai calendar year, retrying daily until MEA publishes that year.
+- Tariff prices are refreshed once per month; the holiday schedule is refreshed once per Thai calendar year. Failed or not-yet-published data is retried every hour.
 - The Time-of-Use state sensor is recalculated every hour.
 - Press the **Refresh MEA Tariff Data** button to immediately re-fetch all tariff data from the source websites.
 - All code is AI-generated.

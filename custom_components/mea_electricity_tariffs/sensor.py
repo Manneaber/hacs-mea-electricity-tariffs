@@ -74,7 +74,6 @@ class MeaTariffCoordinator:
         self._last_holiday_update: str | None = None
         self._available = True
         self._listeners: list[Callable[[], None]] = []
-        self._unsub_daily = None
         self._unsub_hourly = None
 
     @property
@@ -93,13 +92,6 @@ class MeaTariffCoordinator:
         await self._load()
         await self._refresh_prices_if_needed()
         await self._refresh_holidays_if_needed()
-        self._unsub_daily = async_track_time_change(
-            self.hass,
-            self._async_daily_refresh,
-            hour=0,
-            minute=0,
-            second=0,
-        )
         self._unsub_hourly = async_track_time_change(
             self.hass,
             self._async_hourly_refresh,
@@ -156,9 +148,6 @@ class MeaTariffCoordinator:
 
     async def async_cleanup(self) -> None:
         """Cancel scheduled timers."""
-        if self._unsub_daily is not None:
-            self._unsub_daily()
-            self._unsub_daily = None
         if self._unsub_hourly is not None:
             self._unsub_hourly()
             self._unsub_hourly = None
@@ -178,22 +167,16 @@ class MeaTariffCoordinator:
             listener()
 
     @callback
-    def _async_daily_refresh(self, now: datetime.datetime) -> None:
-        self.hass.async_create_task(self._daily_refresh())
-
-    @callback
     def _async_hourly_refresh(self, now: datetime.datetime) -> None:
         self.hass.async_create_task(self._hourly_refresh())
-
-    async def _daily_refresh(self) -> None:
-        updated = await self._refresh_prices_if_needed()
-        updated = (await self._refresh_holidays_if_needed()) or updated
-        if updated:
-            self._async_notify_listeners()
 
     async def _hourly_refresh(self) -> None:
         # Notify listeners so the state sensor recalculates on the hour
         self._async_notify_listeners()
+        updated = await self._refresh_prices_if_needed()
+        updated = (await self._refresh_holidays_if_needed()) or updated
+        if updated:
+            self._async_notify_listeners()
 
     async def _load(self) -> None:
         stored = await self._store.async_load()
@@ -305,6 +288,7 @@ class MeaTariffCoordinator:
                 self._holidays = holidays
                 self._stored_holiday_year = current_thai_year
                 self._last_holiday_update = dt_util.utcnow().isoformat()
+                self._available = bool(self._prices and self._ft_price is not None)
                 await self._save()
                 _LOGGER.debug(
                     "MEA holidays refreshed: %d dates for Thai year %d",
