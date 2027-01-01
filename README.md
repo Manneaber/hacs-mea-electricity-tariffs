@@ -1,7 +1,7 @@
 # MEA Electricity Tariffs
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-![version](https://img.shields.io/badge/version-0.3.4-blue)
+![version](https://img.shields.io/badge/version-0.3.5-blue)
 
 Home Assistant custom integration for MEA (Metropolitan Electricity Authority) electricity tariffs.
 
@@ -86,7 +86,7 @@ The integration exposes the following entities (all grouped under one device):
 
 ## Notes
 
-- Tariff prices are refreshed once per month; the holiday schedule is refreshed once per Thai calendar year.
+- Tariff prices are refreshed once per month; the holiday schedule is refreshed once per Thai calendar year, retrying daily until MEA publishes that year.
 - The Time-of-Use state sensor is recalculated every hour.
 - Press the **Refresh MEA Tariff Data** button to immediately re-fetch all tariff data from the source websites.
 - All code is AI-generated.
