@@ -208,10 +208,12 @@ def parse_holiday_table(html_text: str, current_thai_year: int) -> set[datetime.
 
     holidays: set[datetime.date] = set()
     for row_match in re.finditer(r"<tr[^>]*>(.*?)</tr>", rows_html, re.S | re.I):
-        cells = re.findall(r"<td[^>]*>(.*?)</td>", row_match.group(1), re.S | re.I)
-        if len(cells) <= col_index - 1:
+        cells = re.findall(
+            r"<t[dh][^>]*>(.*?)</t[dh]>", row_match.group(1), re.S | re.I
+        )
+        if len(cells) <= col_index:
             continue
-        cell_text = clean_html_cell(cells[col_index - 1])
+        cell_text = clean_html_cell(cells[col_index])
         if not cell_text:
             continue
         first_line = cell_text.splitlines()[0].strip()
