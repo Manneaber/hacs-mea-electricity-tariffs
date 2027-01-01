@@ -200,7 +200,12 @@ def parse_holiday_table(html_text: str, current_thai_year: int) -> set[datetime.
     if current_thai_year not in year_to_index:
         if not year_to_index:
             raise ValueError("No year columns found in holiday table")
-        current_thai_year = max(year_to_index)
+        _LOGGER.warning(
+            "MEA holiday table does not list Thai year %d yet (found: %s)",
+            current_thai_year,
+            sorted(year_to_index),
+        )
+        return set()
 
     col_index = year_to_index[current_thai_year]
     tbody_match = re.search(r"<tbody>(.*?)</tbody>", table_html, re.S | re.I)
@@ -208,10 +213,12 @@ def parse_holiday_table(html_text: str, current_thai_year: int) -> set[datetime.
 
     holidays: set[datetime.date] = set()
     for row_match in re.finditer(r"<tr[^>]*>(.*?)</tr>", rows_html, re.S | re.I):
-        cells = re.findall(r"<td[^>]*>(.*?)</td>", row_match.group(1), re.S | re.I)
-        if len(cells) <= col_index - 1:
+        cells = re.findall(
+            r"<t[dh][^>]*>(.*?)</t[dh]>", row_match.group(1), re.S | re.I
+        )
+        if len(cells) <= col_index:
             continue
-        cell_text = clean_html_cell(cells[col_index - 1])
+        cell_text = clean_html_cell(cells[col_index])
         if not cell_text:
             continue
         first_line = cell_text.splitlines()[0].strip()
